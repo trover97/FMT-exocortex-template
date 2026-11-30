@@ -45,6 +45,8 @@
 #   6 — scope gate block (staged file outside active sessions)
 
 set -euo pipefail
+# QWEN-OFFLINE:A19 — единый идентификатор сессии: Claude, затем Qwen.
+HARNESS_SESSION_ID="${CLAUDE_CODE_SESSION_ID:-${QWEN_CODE_SESSION_ID:-}}"
 
 # WP-530 F160: locale- and time-zone-independent owner identity, written as an
 # extra `pid_start_id:` line next to every existing `pid:` line this file
@@ -202,7 +204,7 @@ _gb_main() {
         echo "slug: $reason"
         echo "session_id: $session_id"
         echo "created_at: $now"
-        [ -n "${CLAUDE_CODE_SESSION_ID:-}" ] && echo "harness_session_id: $CLAUDE_CODE_SESSION_ID"
+        [ -n "$HARNESS_SESSION_ID" ] && echo "harness_session_id: $HARNESS_SESSION_ID"
         _hk_open_pid="${owner_pid:-${CLAUDE_PID:-$$}}"
         echo "pid: $_hk_open_pid"
         _hk_open_pid_start_id=$(_owner_pid_start_id "$_hk_open_pid")
@@ -223,7 +225,7 @@ _gb_main() {
       [ -f "$file" ] || { echo "session-guard: close --housekeeping: нет активной housekeeping-сессии '$reason' для $agent" >&2; exit 3; }
       _gb_semaphore_trusted "$file" "$agent" "$session_id" || { echo "session-guard: close --housekeeping: семафор не прошёл проверку подлинности" >&2; exit 1; }
       # issue #1506: checked under the lock, so a marker swapped in after the caller's check is not closed.
-      if [ "$only_own_harness" = 1 ] && ! { [ -n "${CLAUDE_CODE_SESSION_ID:-}" ] && grep -qxF "harness_session_id: $CLAUDE_CODE_SESSION_ID" "$file"; }; then
+      if [ "$only_own_harness" = 1 ] && ! { [ -n "$HARNESS_SESSION_ID" ] && grep -qxF "harness_session_id: $HARNESS_SESSION_ID" "$file"; }; then
         echo "session-guard: close --housekeeping: отметку '$reason' открыл другой разговор; не трогаю" >&2; exit 3
       fi
       _gb_archive_previous "${file}.closed" "$file" || exit 1
@@ -1465,13 +1467,13 @@ _wp_key() { # <wp> — comparable form: WP-44, 044 and 44 name one card
 
 warn_sibling_semaphores() { # <agent> <wp> <slug> <own .open path>
   local agent="$1" wp_key slug="$3" own="$4" file other_wp other_slug
-  [ -n "${CLAUDE_CODE_SESSION_ID:-}" ] || return 0
+  [ -n "$HARNESS_SESSION_ID" ] || return 0
   wp_key=$(_wp_key "$2")
   # Same agent only: `close --slug` selects among this agent's semaphores, so the
   # printed exit must address one of them.
   for file in "$SESSION_DIR/$agent"-*.open; do
     [ -f "$file" ] && [ "$file" != "$own" ] || continue
-    grep -qxF "harness_session_id: $CLAUDE_CODE_SESSION_ID" "$file" || continue
+    grep -qxF "harness_session_id: $HARNESS_SESSION_ID" "$file" || continue
     # Housekeeping semaphores carry no wp: line; a file may vanish between reads.
     # Under `set -euo pipefail` a failed read must skip the file, not abort open.
     other_wp=$(grep -m1 '^wp: ' "$file" | cut -d' ' -f2-) || continue
@@ -1784,7 +1786,7 @@ if [ "$CMD" = "open" ]; then
       # day-close, week-close, month-close, update-delivery) are invisible to
       # that gate's whitelist check, same gap as the plain open path already
       # closes below (this fix mirrors that, scoped to housekeeping).
-      [ -n "${CLAUDE_CODE_SESSION_ID:-}" ] && echo "harness_session_id: $CLAUDE_CODE_SESSION_ID"
+      [ -n "$HARNESS_SESSION_ID" ] && echo "harness_session_id: $HARNESS_SESSION_ID"
       # $$ here is session-guard.sh's own transient process — already dead by
       # the time anyone checks it (verified live 08.08: recorded pid was dead
       # within the same second). $CLAUDE_PID is the actual long-lived Claude
@@ -2161,7 +2163,7 @@ if [ "$CMD" = "open" ]; then
     echo "opened_at: $(now_iso)"
     echo "created_at: $(now_iso)"
     echo "session_id: $SESSION_ID"
-    [ -n "${CLAUDE_CODE_SESSION_ID:-}" ] && echo "harness_session_id: $CLAUDE_CODE_SESSION_ID"
+    [ -n "$HARNESS_SESSION_ID" ] && echo "harness_session_id: $HARNESS_SESSION_ID"
     echo "close_path: ${CLOSE_PATH:-unknown}"
     # WP-484 point-patch + WP-485 Phase 14: without isolate, governance_worktree is
     # the canonical $IWE_ROOT/$GOV_REPO (helps root readers on close). With
@@ -2179,7 +2181,7 @@ if [ "$CMD" = "open" ]; then
     # recorded a pid at all, so sweep_orphaned_semaphores()'s dead-pid check —
     # the only auto-detection left since age-based quarantine was retired
     # 04.08 — had nothing to grab onto; abandoned semaphores just hung open
-    # forever (48 found live 08.08). $CLAUDE_PID is the long-lived Claude Code
+    # forever (48 found live 08.08). $CLAUDE_PID is the long-lived Qwen Code
     # process (stable for the whole session, verified live) — NOT $$, which
     # is session-guard.sh's own transient subprocess, already dead the moment
     # this script returns (verified live: recorded pid was dead within the
@@ -2491,8 +2493,8 @@ if [ "$CMD" = "close" ]; then
       || fail "close --housekeeping: exact identity/terminal state не прошли проверку" 1
     # issue #1506: checked under the transition lock, so a marker swapped in
     # after the caller's own check is not closed.
-    if [ "$ONLY_OWN_HARNESS" = 1 ] && ! { [ -n "${CLAUDE_CODE_SESSION_ID:-}" ] \
-        && grep -qxF "harness_session_id: $CLAUDE_CODE_SESSION_ID" "$HK_FILE"; }; then
+    if [ "$ONLY_OWN_HARNESS" = 1 ] && ! { [ -n "$HARNESS_SESSION_ID" ] \
+        && grep -qxF "harness_session_id: $HARNESS_SESSION_ID" "$HK_FILE"; }; then
       fail "close --housekeeping: отметку '${HOUSEKEEPING}' открыл другой разговор; не трогаю" 3
     fi
     _archive_previous_terminal "${HK_FILE}.closed" "$HK_FILE" \
@@ -2901,7 +2903,7 @@ fi
 # Codex peer sessions call this same script for open/close/note-file already
 # (its own header: "unified gate ... for all agents"), so a lock here is the
 # one place that can actually be cross-agent. A PreToolUse:Edit hook would only
-# ever see Claude Code's own edits -- today's collisions came from a mix of
+# ever see Qwen Code's own edits -- today's collisions came from a mix of
 # agent types, so a Claude-only mechanism would have caught a fraction of them.
 # Enforcement is cognitive for Kimi/Codex until their own instructions call it
 # (same class as several findings in GateEnforcement-Audit) -- the FMT hook
@@ -3333,7 +3335,7 @@ EOF
     echo "  git restore --staged <file>" >&2
     # Emit AR.216 warn to rule-engine session warn log
     _SESSION_ID="${CLAUDE_SESSION_ID:-default}"
-    _WARN_LOG="$HOME/.claude/state/session-${_SESSION_ID}-warns.jsonl"
+    _WARN_LOG="$HOME/.qwen/state/session-${_SESSION_ID}-warns.jsonl"
     mkdir -p "$(dirname "$_WARN_LOG")" 2>/dev/null || true
     printf '{"ts":"%s","event":"pre-commit","rule":"AR.216","verdict":"warn","reason":"Scope gate: staged files outside active session — use git add <specific-path>"}\n' \
       "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$_WARN_LOG" 2>/dev/null || true

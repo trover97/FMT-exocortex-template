@@ -1,7 +1,7 @@
 #!/bin/bash
 # install-dsh-skills.sh — connect the template's skills to DeepSeek Harness (DSH).
 #
-# Why: IWE skills live in <workspace>/.claude/skills. Claude Code reads that
+# Why: IWE skills live in <workspace>/.qwen/skills. Qwen Code reads that
 # directory by itself; DSH discovers skills only in <project>/.dsh/skills,
 # <project>/.agents/skills and in the customSkillDirs of its profile layers.
 # Without this step a DSH agent sees none of the template's skills, and every
@@ -10,7 +10,7 @@
 #
 # What: appends one patch entry to $DSH_HOME/cordis.patch.yml — the layer DSH
 # applies over EVERY profile (web, headless, tui, and profiles created later) —
-# so that skill-filesystem also scans <workspace>/.claude/skills. Skills stay in
+# so that skill-filesystem also scans <workspace>/.qwen/skills. Skills stay in
 # place: no copies, no symlink farm, template updates are picked up as they land.
 #
 # Idempotent. If customSkillDirs is already configured (in the home layer or in
@@ -65,7 +65,7 @@ WORKSPACE_DIR="${WORKSPACE_DIR/#\~/$HOME}"
 DSH_HOME_DIR="${DSH_HOME_ARG:-${DSH_HOME:-$HOME/.dsh}}"
 DSH_HOME_DIR="${DSH_HOME_DIR/#\~/$HOME}"
 
-SKILLS_DIR="$WORKSPACE_DIR/.claude/skills"
+SKILLS_DIR="$WORKSPACE_DIR/.qwen/skills"
 PATCH_FILE="$DSH_HOME_DIR/cordis.patch.yml"
 
 # No skills in the workspace (partial checkout, or a workspace that keeps them
@@ -127,7 +127,7 @@ else
 fi
 
 {
-    printf '\n# %s: template skills live in .claude/skills, DSH does not look there.\n' "$MARKER"
+    printf '\n# %s: template skills live in .qwen/skills, DSH does not look there.\n' "$MARKER"
     printf '# Entry appended by setup/install-dsh-skills.sh; keep it as the only\n'
     printf '# customSkillDirs source for skill-filesystem in this installation.\n'
     printf -- '- id: skill-filesystem\n'

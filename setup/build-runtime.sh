@@ -59,7 +59,7 @@ hash_dir() {
 # subprocess (not sourced), so the two lists must be kept in sync manually (issue #327).
 is_protected_user_file() {
     case "$1" in
-        params.yaml|memory/MEMORY.md|.claude/settings.local.json|sessions/00-index.md) return 0 ;;
+        params.yaml|memory/MEMORY.md|.qwen/settings.local.json|sessions/00-index.md) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -132,7 +132,7 @@ if [ -z "$ENV_FILE" ] || [ ! -f "$ENV_FILE" ]; then
     exit 2
 fi
 
-OVERLAY_FILE="$TEMPLATE_DIR/.claude/runtime-overlay.yaml"
+OVERLAY_FILE="$TEMPLATE_DIR/.qwen/runtime-overlay.yaml"
 if [ ! -f "$OVERLAY_FILE" ]; then
     echo "ERROR: Overlay-реестр не найден: $OVERLAY_FILE" >&2
     exit 3
@@ -141,10 +141,10 @@ fi
 RUNTIME_DIR="$WORKSPACE_DIR/.iwe-runtime"
 
 # === Author installation: files whose source is the root (WP-529 F276 item 8) ===
-# In the author's installation the root is the source of .claude/sync-manifest.yaml
+# In the author's installation the root is the source of .qwen/sync-manifest.yaml
 # and of every path in .github/author-sourced-paths.txt; the template only carries
 # a delivered copy. On 17.11.2026 a rebuild copied the template's
-# .claude/sync-manifest.yaml over the root's (on two of the author's machines) and stopped the
+# .qwen/sync-manifest.yaml over the root's (on two of the author's machines) and stopped the
 # root's own update. Such a file is left as it is and shown by --diff.
 # The author installation is recognised by the same rule as update.sh
 # is_author_mode(): params.yaml in the workspace declares author_mode: true.
@@ -154,7 +154,7 @@ is_author_mode() {
     grep -qE '^author_mode:[[:space:]]*true' "$WORKSPACE_DIR/params.yaml"
 }
 is_author_sourced() {
-    [ "$1" = ".claude/sync-manifest.yaml" ] && return 0
+    [ "$1" = ".qwen/sync-manifest.yaml" ] && return 0
     [ -f "$AUTHOR_SOURCED_LIST" ] || return 1
     grep -qxF -- "$1" "$AUTHOR_SOURCED_LIST"
 }

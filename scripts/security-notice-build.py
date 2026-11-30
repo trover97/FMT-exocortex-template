@@ -21,7 +21,7 @@ MAX_TOPICS = 8
 
 ENTRY_RE = re.compile(r"^- \[security\]\s+(?:\((#\d+)\)\s+)?(.*)$")
 # The topic is the entry's subject: text before the first code path in parentheses
-# ("Проверка опасных команд агента (`.claude/hooks/...`) ..."), else before the first sentence end.
+# ("Проверка опасных команд агента (`.qwen/hooks/...`) ..."), else before the first sentence end.
 CODE_PAREN_RE = re.compile(r"\s*\(`")
 SENTENCE_END_RE = re.compile(r"[.:;](\s|$)")
 

@@ -16,12 +16,12 @@ def _locale_dir():
     # layout, at different depths relative to the workspace catalog.
     script_root = Path(__file__).resolve().parents[2]
     for root in (script_root, script_root.parent, script_root.parent.parent):
-        directory = root / ".claude" / "lib" / "locale"
+        directory = root / ".qwen" / "lib" / "locale"
         if directory.is_dir():
             return directory
     workspace = os.environ.get("IWE_ROOT") or os.environ.get("IWE_WORKSPACE")
     if workspace:
-        return Path(workspace) / ".claude" / "lib" / "locale"
+        return Path(workspace) / ".qwen" / "lib" / "locale"
     raise ValueError(f"Cannot find the DayPlan language catalogs from {script_root}")
 
 
