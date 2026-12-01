@@ -120,6 +120,38 @@ def _is_stale(stale_days: int) -> bool:
         return True
 
 
+def _scheduler_model() -> Optional[str]:
+    """Model for the headless call: env, then params.yaml key, else CLI default.
+
+    Without an explicit --model the call inherits whatever model the user last
+    picked interactively, which made nightly refreshes silently use Opus.
+    """
+    value = os.environ.get("IWE_DERIVED_SNAPSHOT_MODEL", "").strip()
+    if value:
+        return value
+    root = os.environ.get("IWE_ROOT") or os.environ.get("IWE_WORKSPACE")
+    params = (pathlib.Path(root).expanduser() if root else pathlib.Path.home() / "IWE") / "params.yaml"
+    key = "scheduler_model_derived_snapshot:"
+    try:
+        lines = params.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError):
+        return None
+    for line in lines:
+        if line.startswith(key):
+            value = line[len(key):].split(" #", 1)[0].strip().strip("\"'")
+            return value or None
+    return None
+
+
+def _claude_command(prompt: str) -> list:
+    command = ["claude", "-p", prompt, "--allowedTools", _ALLOWED_TOOL_DT_READ,
+               "--output-format", "text"]
+    model = _scheduler_model()
+    if model:
+        command += ["--model", model]
+    return command
+
+
 def _fetch_derived_via_headless_claude() -> dict:
     """
     Call headless claude to read 3_derived path from Aisystant MCP.
@@ -133,8 +165,7 @@ def _fetch_derived_via_headless_claude() -> dict:
     )
     try:
         result = subprocess.run(
-            ["claude", "-p", prompt, "--allowedTools", _ALLOWED_TOOL_DT_READ,
-             "--output-format", "text"],
+            _claude_command(prompt),
             capture_output=True, text=True, timeout=120,
         )
     except FileNotFoundError as exc:
