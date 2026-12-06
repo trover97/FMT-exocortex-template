@@ -1383,15 +1383,6 @@ run_inbox_check_isolated() {
     # worktree is created, and run_claude() (further below) reads it back
     # via dynamic scoping once this function's `local` is in scope.
     local AI_CLI_EXTRA_FLAGS="${IWE_EXTRACTOR_INBOX_AI_FLAGS:---dangerously-skip-permissions --allowedTools Read,Write,Edit,Glob,Grep}"
-    # Without an explicit --model the headless run inherits the user's last
-    # interactive model (seen live: nightly inbox-check on Opus). The model is
-    # taken from params.yaml scheduler_model_inbox_check when set.
-    local _inbox_model=""
-    if ai_cli_is_claude; then
-        _inbox_model=$(grep -E '^scheduler_model_inbox_check:' "${IWE_WORKSPACE:-$HOME/IWE}/params.yaml" 2>/dev/null | head -1 \
-            | sed -E 's/^scheduler_model_inbox_check:[[:space:]]*//; s/[[:space:]]+#.*$//; s/[[:space:]]+$//; s/^["'"'"']//; s/["'"'"']$//') || _inbox_model=""
-        [ -n "$_inbox_model" ] && AI_CLI_EXTRA_FLAGS="$AI_CLI_EXTRA_FLAGS --model $_inbox_model"
-    fi
     if ! assert_ai_cli_root_compat "$AI_CLI_EXTRA_FLAGS"; then
         return 1
     fi
