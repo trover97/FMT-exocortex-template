@@ -18,7 +18,7 @@ A miss means "kind not established". It is not a draft entry and not a reason to
 to the registry: new entries are decided by the pilot.
 
 Every call appends one line to the consultation log (CONCEPT_KIND_LOG, default
-~/.claude/logs/concept-kind.log): time, agent, registry hash, mode, query, outcome, claimed kind.
+~/.qwen/logs/concept-kind.log): time, agent, registry hash, mode, query, outcome, claimed kind.
 Agent: --agent, else IWE_AGENT / STYLE_AGENT, else "unknown".
 
 Always exits 0 on a valid call: this is a nudge, never a gate.
@@ -49,7 +49,7 @@ REGISTRY = Path(
     )
 )
 LOG = Path(
-    os.environ.get("CONCEPT_KIND_LOG", Path.home() / ".claude/logs/concept-kind.log")
+    os.environ.get("CONCEPT_KIND_LOG", Path.home() / ".qwen/logs/concept-kind.log")
 )
 
 WORD_RE = re.compile(r"[а-яёa-z0-9]+(?:-[а-яёa-z0-9]+)*", re.IGNORECASE)

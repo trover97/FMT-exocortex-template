@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Codex adapter for the template's Claude Code guards (WP-592 F6).
+"""Codex adapter for the template's Qwen Code guards (WP-592 F6).
 
 Usage, from .codex/hooks.json (through a small supervisor, see below):
     IWE_ADAPTER_DONE=<token> python3 -I "<folder>/.codex/hooks/guard_adapter.py" <guard> [--agent codex] [--matcher REGEX]
@@ -32,10 +32,10 @@ hand without IWE_ADAPTER_DONE, the adapter prints no token. The hook command run
 python supervisor that kills its whole process group after 55 s, so an adapter that hangs gives the
 hook command's deny before Codex's 60 s limit instead of a silent timeout.
 
-<guard> is a file name in .claude/hooks (for example extensions-gate.sh); REGEX is the guard's matcher
-in .claude/settings.json, so the guard sees exactly the Claude tools it sees under Claude Code.
+<guard> is a file name in .qwen/hooks (for example extensions-gate.sh); REGEX is the guard's matcher
+in .qwen/settings.json, so the guard sees exactly the Claude tools it sees under Qwen Code.
 
-Codex 0.169 sends the Claude Code envelope (hook_event_name, session_id, cwd, tool_name, tool_input)
+Codex 0.169 sends the Qwen Code envelope (hook_event_name, session_id, cwd, tool_name, tool_input)
 for Bash and MCP tools, so such a call goes to the guard unchanged. For apply_patch the files are only
 inside the patch text in tool_input.command. The adapter applies the sections of the patch one after
 another to an in-memory copy of each file and shows the guard one Claude-shaped call per touched file
@@ -50,22 +50,22 @@ unambiguously. Through the shell only `apply_patch <<'EOF'` alone, with a quoted
 any other command that names apply_patch is a deny (cd, expansion, a pipe or a file could make Codex
 write a path or text the adapter does not see).
 
-The guard may answer in any of the Claude Code forms: exit 2 with a reason on stderr, or exit 0 with
+The guard may answer in any of the Qwen Code forms: exit 2 with a reason on stderr, or exit 0 with
 JSON permissionDecision "deny"/"ask", decision "block" or continue false. Codex has no prompt for
 "ask", so it is a deny too. Every failure to read the input, run the guard in time or understand its
 answer is a deny: an error never becomes an allow (Codex itself treats a failed hook as an allow).
 
-The guards find the workspace through CLAUDE_PROJECT_DIR and IWE_ROOT; both are set to the folder
+The guards find the workspace through QWEN_PROJECT_DIR and IWE_ROOT; both are set to the folder
 that holds this .codex/, so a guard never reads another workspace's state.
 
 Own files (0.43 red team, finding 3; extended before the 0.43 cut). A patch that writes, moves or
 deletes the files that decide which guards run - .codex/hooks.json, .codex/config.toml and
 .codex/hooks/** of this workspace OR of any folder above it (the topmost adapter wins, so one planted
 above would replace every guard; ~/.codex/ is Codex's own user folder, and config.toml can switch
-hooks off), and .claude/hooks/**, .claude/bin/**, .claude/settings.json and
-.claude/settings.local.json of this workspace - is a deny whatever the guard. The paths are compared
+hooks off), and .qwen/hooks/**, .qwen/bin/**, .qwen/settings.json and
+.qwen/settings.local.json of this workspace - is a deny whatever the guard. The paths are compared
 as written, after ".." and links are resolved, and without regard to letter case, BEFORE any file is
-read. The same paths in a nested clone (the template clone's .codex/ and .claude/, a pack) are below
+read. The same paths in a nested clone (the template clone's .codex/ and .qwen/, a pack) are below
 the workspace and stay editable. Shell redirections to them are destructive-guard.sh's job; an
 arbitrary program can still write them.
 
@@ -433,9 +433,9 @@ class GuardFileDenied(AdapterError):
 
 
 # Below the workspace only: folders whose whole content and single files that decide which guards
-# run and what they may do (.claude/bin holds guarded-rm and the other wrappers the guards allow).
-WORKSPACE_GUARD_FOLDERS = (".claude/hooks", ".claude/bin")
-WORKSPACE_GUARD_FILES = (".claude/settings.json", ".claude/settings.local.json")
+# run and what they may do (.qwen/bin holds guarded-rm and the other wrappers the guards allow).
+WORKSPACE_GUARD_FOLDERS = (".qwen/hooks", ".qwen/bin")
+WORKSPACE_GUARD_FILES = (".qwen/settings.json", ".qwen/settings.local.json")
 # In .codex/ of the workspace and of every folder above it: Codex reads hooks.json and config.toml
 # there (~/.codex is Codex's own user folder), and config.toml can switch the hooks off.
 CODEX_GUARD_FILES = ("hooks.json", "config.toml")
@@ -444,7 +444,7 @@ CODEX_GUARD_FILES = ("hooks.json", "config.toml")
 def is_guard_file(key):
     """True when a casefolded absolute path names a file that decides which guards of this workspace run.
 
-    .claude/hooks/**, .claude/bin/**, .claude/settings.json and .claude/settings.local.json of this
+    .qwen/hooks/**, .qwen/bin/**, .qwen/settings.json and .qwen/settings.local.json of this
     workspace; .codex/hooks.json, .codex/config.toml and .codex/hooks/** of this workspace or of any
     folder above it (the topmost adapter wins); not those of a folder below it (a nested clone).
     """
@@ -476,7 +476,7 @@ def refuse_guard_file(path):
             raise GuardFileDenied(
                 f"правка {spelling} запрещена: это файл, через который работают защитные проверки "
                 "(.codex/hooks.json, .codex/config.toml и .codex/hooks/ рабочей папки и папок выше неё; "
-                ".claude/hooks/, .claude/bin/, .claude/settings.json и .claude/settings.local.json рабочей "
+                ".qwen/hooks/, .qwen/bin/, .qwen/settings.json и .qwen/settings.local.json рабочей "
                 "папки). Его меняет обновление платформы или человек сам, не агент.")
 
 
@@ -490,7 +490,7 @@ def guard_verdict(guard, call, agent, deadline):
     env = {k: v for k, v in os.environ.items() if k != DONE_TOKEN}
     # Always this workspace, even when the caller's shell exports another IWE_ROOT: a guard reading
     # another workspace's open sessions let a commit through in the live probe of 27.11.
-    env["CLAUDE_PROJECT_DIR"] = str(ROOT)
+    env["QWEN_PROJECT_DIR"] = str(ROOT)
     env["IWE_ROOT"] = str(ROOT)
     if agent:
         env["IWE_AGENT"] = agent
@@ -595,20 +595,20 @@ def json_block_reason(guard, stdout):
 
 
 def parse_args(argv):
-    """<guard> [--agent NAME] [--matcher REGEX]; REGEX is the guard's matcher in .claude/settings.json."""
+    """<guard> [--agent NAME] [--matcher REGEX]; REGEX is the guard's matcher in .qwen/settings.json."""
     if len(argv) < 2 or len(argv) % 2:
         raise AdapterError("вызов: guard_adapter.py <проверка> [--agent <имя>] [--matcher <выражение>]")
     options = dict(zip(argv[2::2], argv[3::2]))
     if set(options) - {"--agent", "--matcher"}:
         raise AdapterError(f"неизвестный ключ: {sorted(set(options) - {'--agent', '--matcher'})}")
     name = argv[1]
-    if "/" in name or not (ROOT / ".claude" / "hooks" / name).is_file():
-        raise AdapterError(f"проверка {name} не найдена в .claude/hooks")
+    if "/" in name or not (ROOT / ".qwen" / "hooks" / name).is_file():
+        raise AdapterError(f"проверка {name} не найдена в .qwen/hooks")
     try:
         matcher = re.compile(options["--matcher"]) if "--matcher" in options else None
     except re.error as exc:
         raise AdapterError(f"неверное выражение --matcher: {exc}")
-    return ROOT / ".claude" / "hooks" / name, options.get("--agent"), matcher
+    return ROOT / ".qwen" / "hooks" / name, options.get("--agent"), matcher
 
 
 def main(argv):
@@ -624,7 +624,7 @@ def main(argv):
         guard, agent, matcher = parse_args(argv)
         if shutil.which("jq") is None:
             raise AdapterError("jq не установлен, проверки не могут разобрать вход")
-        # Like Claude Code, the guard sees only the tools its matcher names; the rest is not its job.
+        # Like Qwen Code, the guard sees only the tools its matcher names; the rest is not its job.
         calls = [c for c in claude_calls(envelope, event, deadline) if matcher is None or matcher.fullmatch(c["tool_name"])]
         for call in calls:
             reason = guard_verdict(guard, call, agent, deadline)

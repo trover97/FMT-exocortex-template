@@ -8,7 +8,7 @@ by the pilot on 2026-11-25):
   runs_on: [claude, kimi, codex]  agents that can run it correctly today
 
 A skill that needs a capability another agent lacks (an isolated-context
-helper, a Claude Code hook, a Claude-only memory path) leaves that agent out of
+helper, a Qwen Code hook, a Claude-only memory path) leaves that agent out of
 runs_on until the skill itself carries a fallback for it.
 
 Usage:

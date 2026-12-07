@@ -6,7 +6,7 @@ cards, guesses -- instead of the week plan the user approved. The pool table
 in the «План на неделю» section is the canon; day-open-week-sync-patch.py
 rebuilds the day table from it with no LLM call.
 
-Supported shape (the main template, `.claude/skills/day-open/templates.md`):
+Supported shape (the main template, `.qwen/skills/day-open/templates.md`):
 a «План на неделю» section -- `<summary><b>План на неделю …</b></summary>` or
 a markdown heading `## План на неделю …` -- holding a table whose header has
 the cells «#» and «h». «РП», «🚦», «Статус» and «Источник» are optional; the

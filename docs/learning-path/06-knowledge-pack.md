@@ -73,18 +73,18 @@ PACK-{область}/
 | Сценарий | Триггер | Когда ты видишь результат |
 |----------|---------|--------------------------|
 | Session-Close | Протокол Close | При закрытии сессии Claude предложит новые Pack-сущности |
-| On-Demand | Твоя команда | Немедленно в Claude Code |
+| On-Demand | Твоя команда | Немедленно в Qwen Code |
 | Bulk-Extraction | Обработка документов | После анализа — Extraction Report |
 | Inbox-Check | Расписание | В DayPlan (если есть новое) |
 
 **Ключевое правило:** Экстрактор всегда **предлагает** — никогда не пишет без одобрения.
 
 **Как это работает для тебя:**
-1. Работаешь в Claude Code → по ходу сессии появляются captures
+1. Работаешь в Qwen Code → по ходу сессии появляются captures
 2. При Close → Claude активирует роль Экстрактора (R2) и показывает Extraction Report
 3. Ты одобряешь → сущности записываются в Pack
 
-**Inbox-Check работает без тебя** — headless-запуск по расписанию (каждые 3 часа) не может использовать твой интерактивный вход в Claude Code, ему нужен отдельный долгоживущий токен подписки. Подключается один раз: `cd ~/IWE/FMT-exocortex-template && bash roles/extractor/scripts/connect.sh` (после `roles/extractor/install.sh`, см. [roles/extractor/README.md](../../roles/extractor/README.md)). Session-Close, On-Demand и Bulk-Extraction работают в твоей уже открытой сессии — подключения не требуют.
+**Inbox-Check работает без тебя** — headless-запуск по расписанию (каждые 3 часа) не может использовать твой интерактивный вход в Qwen Code, ему нужен отдельный долгоживущий токен подписки. Подключается один раз: `cd ~/IWE/FMT-exocortex-template && bash roles/extractor/scripts/connect.sh` (после `roles/extractor/install.sh`, см. [roles/extractor/README.md](../../roles/extractor/README.md)). Session-Close, On-Demand и Bulk-Extraction работают в твоей уже открытой сессии — подключения не требуют.
 
 **Где изучить:**
 - Протокол Close (§ 5.1) — когда активируется Экстрактор
@@ -92,7 +92,7 @@ PACK-{область}/
 
 ## 6.5. MCP-серверы знаний
 
-Claude Code подключается к Gateway MCP-серверу платформы (через https://claude.ai/settings/connectors). Gateway `iwe-knowledge` (`mcp.aisystant.com/mcp`) агрегирует все бэкенды — одна точка подключения для всех знаниевых инструментов.
+Qwen Code подключается к Gateway MCP-серверу платформы (через https://claude.ai/settings/connectors). Gateway `iwe-knowledge` (`mcp.aisystant.com/mcp`) агрегирует все бэкенды — одна точка подключения для всех знаниевых инструментов.
 
 ### knowledge — поиск по базе знаний
 

@@ -1,0 +1,17 @@
+# Hooks deliberately not registered in the template .qwen/settings.json.
+# Format: one file name per line; everything after # is the reason.
+# Checked by: scripts/check-orphan-hooks.sh (issue #310, #323).
+#
+# The list is not a place where defects become invisible. Each line must
+# name the reason and the next step. An empty reason = a defect, not an exception.
+#
+# Libraries and CLIs located next to the hooks (rule-engine.sh, residency-gate-*.sh,
+# agent-trace-uploader.sh) are NOT added to this list: they carry the marker
+# `# claude-hook: false — …` in the header, and the watchdog recognizes it itself (2026-08-04,
+# peer session on issues #310/#321/#323).
+#
+agent-trace-recorder.sh     # local telemetry (tool traces in the home directory): enabled by the user's deliberate opt-in, the retention contract is not defined — off by default in the template. To enable: add to settings.json Stop+PostToolUse.
+# QWEN-OFFLINE:A15 — не подключены в ветке qwen-macos-offline (правило A15 адаптера).
+session-open-gate.sh        # A19 научил session-guard писать QWEN_CODE_SESSION_ID через HARNESS_SESSION_ID, но сам хук и его подключение через шим под Qwen живьём не проверены: он блокировал бы каждый git commit/push. Следующий шаг: отдельный живой прогон на целевом Mac, затем подключение.
+pull-on-touch.sh            # офлайн-сборка: git pull без сети не нужен, обновления приходят архивом (UPDATE.md). Следующий шаг: нет, пока сборка офлайн.
+memory-write-permission.sh  # PermissionRequest не подключён: семантика в Qwen 0.27.2 живьём не проверена. Следующий шаг: живой прогон, затем подключение.

@@ -24,12 +24,12 @@
 
 ### У тебя (L4 Personal IWE)
 
-Эти агенты работают в твоём Claude Code, на твоей машине:
+Эти агенты работают в твоём Qwen Code, на твоей машине:
 
 | Агент | Роль | Что делает | Когда видишь результат |
 |-------|------|-----------|----------------------|
-| **Стратег (R1)** | Планирование | Day Open/Close, WeekPlan, DayPlan, стратегические сессии | Утро (launchd → Telegram), сессия (Claude Code) |
-| **Экстрактор (R2)** | Формализация знаний | Captures → Pack-сущности (двойной routing: Pack + DS) | Close сессии в Claude Code |
+| **Стратег (R1)** | Планирование | Day Open/Close, WeekPlan, DayPlan, стратегические сессии | Утро (launchd → Telegram), сессия (Qwen Code) |
+| **Экстрактор (R2)** | Формализация знаний | Captures → Pack-сущности (двойной routing: Pack + DS) | Close сессии в Qwen Code |
 
 ### На платформе (L2 Platform)
 

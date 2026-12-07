@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Per-skill links that let another agent see the workspace skills (WP-592 Ф7).
 
-Codex reads skills only from <workspace>/.agents/skills, not from .claude/skills.
+Codex reads skills only from <workspace>/.agents/skills, not from .qwen/skills.
 Instead of copies (a second editable version that drifts), this program puts one
 relative symlink per skill into the agent's folder, pointing at the skill in
-.claude/skills. Which skills: skill_agents.select_for(agent) — user skills that
+.qwen/skills. Which skills: skill_agents.select_for(agent) — user skills that
 list the agent in runs_on (decision DRR-f7-skills-delivery-links, 2026-11-25).
 
 Link contract:
   * only skills from the selection get a link;
   * a link is "ours" when it is a symlink whose target resolves inside
-    <workspace>/.claude/skills; only ours are created, replaced or removed;
+    <workspace>/.qwen/skills; only ours are created, replaced or removed;
   * anything else at a link's place (a real directory, a file, a symlink
     elsewhere) is left untouched and reported as a conflict;
   * an own link whose skill left the selection or no longer exists is removed;
@@ -61,7 +61,7 @@ def link_target(path: Path) -> Path:
     """Where a symlink points after one step: its parent resolved, its own target not.
 
     One step only, so a skill folder that is itself a symlink does not move the
-    answer outside .claude/skills (that skill is refused before linking instead).
+    answer outside .qwen/skills (that skill is refused before linking instead).
     """
     return Path(os.path.normpath(os.path.join(os.path.realpath(path.parent), os.readlink(path))))
 
@@ -100,7 +100,7 @@ def remove_link(entry: Path, report: Report, dry_run: bool) -> None:
 
 def create_link(name: str, folder: Path, skills_root: Path, report: Report, dry_run: bool) -> None:
     if not skill_inside(name, skills_root):
-        report.refused.append(f"{name}: the skill folder points outside .claude/skills, not linked")
+        report.refused.append(f"{name}: the skill folder points outside .qwen/skills, not linked")
         return
     report.created.append(name)
     if dry_run:
@@ -115,7 +115,7 @@ def create_link(name: str, folder: Path, skills_root: Path, report: Report, dry_
 
 
 def sync(workspace: Path, agent: str, dry_run: bool = False) -> Report:
-    skills_root = Path(os.path.realpath(workspace / ".claude" / "skills"))
+    skills_root = Path(os.path.realpath(workspace / ".qwen" / "skills"))
     folder = workspace / AGENT_FOLDERS[agent]
     wanted = set(skill_agents.select_for(agent, skills_root))
     report = Report()
@@ -149,8 +149,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--agent", choices=sorted(AGENT_FOLDERS), default="codex")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
-    if not (args.workspace / ".claude" / "skills").is_dir():
-        print(f"ERROR: {args.workspace}/.claude/skills not found", file=sys.stderr)
+    if not (args.workspace / ".qwen" / "skills").is_dir():
+        print(f"ERROR: {args.workspace}/.qwen/skills not found", file=sys.stderr)
         return 2
     try:
         report = sync(args.workspace, args.agent, args.dry_run)

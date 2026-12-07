@@ -219,7 +219,7 @@ def main(argv):
         return 1
     workspace = Path(os.path.realpath(args.workspace))
     if mode in ("install", "dry-run"):
-        for needed in (ADAPTER, ".codex/hooks/guard_adapter.py", ".claude/hooks/destructive-guard.sh"):
+        for needed in (ADAPTER, ".codex/hooks/guard_adapter.py", ".qwen/hooks/destructive-guard.sh"):
             if not (workspace / needed).is_file():
                 print(f"✗ в рабочей папке нет {needed}: сначала установите или обновите IWE", file=sys.stderr)
                 return 1
@@ -244,7 +244,7 @@ def main(argv):
         print(("✓ " if done else "✗ ") + line)
     if ok and mode == "install":
         print("Перезапустите Kimi (расширению — перезагрузить окно VS Code) и проверьте защиту: "
-              "попросите Kimi выполнить bash .claude/scripts/guard-readiness.sh begin и следовать выводу.")
+              "попросите Kimi выполнить bash .qwen/scripts/guard-readiness.sh begin и следовать выводу.")
     return 0 if ok else 1
 
 

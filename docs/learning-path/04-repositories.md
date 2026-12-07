@@ -16,7 +16,7 @@
 **Ключевое:** **Base = платформа выдаёт** (принципы, фреймворки, шаблоны). **Pack и DS = пользователь создаёт.** Pack — **единственный** source-of-truth для доменного знания. DS потребляет, не создаёт.
 
 **Где изучить:**
-- [CLAUDE.md](../../CLAUDE.md) § 1 — полная таблица, fallback chain
+- [QWEN.md](../../QWEN.md) § 1 — полная таблица, fallback chain
 - [memory/repo-type-rules.md](../../memory/repo-type-rules.md) — правила по каждому типу
 
 ## 4.2. DS: три подтипа
@@ -57,7 +57,7 @@ DS — самый частый тип репозитория, который т�
 | Координируешь несколько систем | `DS-{хаб}` (governance) | `gh repo create DS-my-hub --private` |
 
 **Что должно быть внутри каждого DS-*:**
-- `CLAUDE.md` — правила для Claude Code (специфичные для этого репо)
+- `QWEN.md` — правила для Qwen Code (специфичные для этого репо)
 - `inbox/WP-*.md` — контексты активных РП (single source — агрегируется `scripts/active-wp-sweep.sh`)
 - `MAPSTRATEGIC.md` — куда двигается ЭТА система
 

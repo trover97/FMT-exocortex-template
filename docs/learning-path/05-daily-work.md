@@ -97,7 +97,7 @@
 **4 роли пользователя** (Tseren в своём IWE):
 1. Разработчик платформы → Pack, DS-ecosystem, FMT
 2. Пользователь платформы → бот, LMS, курсы
-3. Разработчик своего IWE → exocortex, CLAUDE.md, протоколы (НАД системой)
+3. Разработчик своего IWE → exocortex, QWEN.md, протоколы (НАД системой)
 4. Пользователь своего IWE → планы, ревью, посты, captures (В системе)
 
 **Класс верификации** (определяет режим работы):
@@ -126,10 +126,10 @@
 - [ ] Git commit + push
 - [ ] Обновить WeekPlan (статусы РП)
 - [ ] Обновить DayPlan (статусы ВСЕХ строк: РП + ad-hoc)
-- [ ] Backup: memory/ + CLAUDE.md → DS-strategy/exocortex/
+- [ ] Backup: memory/ + QWEN.md → DS-strategy/exocortex/
 - [ ] WP Context File: обновить (in_progress) или архивировать (done → archive/wp-contexts/)
 - [ ] Selective Reindex: Pack изменены? → `selective-reindex.sh`
-- [ ] Repo CLAUDE.md: feat-коммиты → новые правила?
+- [ ] Repo QWEN.md: feat-коммиты → новые правила?
 - [ ] Draft-list: Pack обогащён → предложить черновик?
 - [ ] CHANGELOG шаблона: коммиты в FMT-exocortex-template? → обновить
 - [ ] Session log: удалить строку из open-sessions.log
@@ -144,9 +144,9 @@
 | 3 | **Уведомление** | Без уведомления — цепочка обрывается |
 
 **Где изучить:**
-- [CLAUDE.md](../../CLAUDE.md) § 2 — slim-правила и триггеры
+- [QWEN.md](../../QWEN.md) § 2 — slim-правила и триггеры
 - [memory/protocol-open.md](../../memory/protocol-open.md) — Day Open алгоритм + Session Open (полные алгоритмы)
-- [.claude/skills/day-open/SKILL.md](../../.claude/skills/day-open/SKILL.md) — шаблоны DayPlan, WeekPlan, compact dashboard (lazy loading)
+- [.qwen/skills/day-open/SKILL.md](../../.qwen/skills/day-open/SKILL.md) — шаблоны DayPlan, WeekPlan, compact dashboard (lazy loading)
 - [memory/protocol-work.md](../../memory/protocol-work.md) — Day Work + Session Work
 - [memory/protocol-close.md](../../memory/protocol-close.md) — Day Close + Session Close (полные алгоритмы)
 
@@ -155,9 +155,9 @@
 | Слой | Файл | Что содержит | Лимит | Когда читается |
 |------|------|-------------|-------|---------------|
 | 1 | `MEMORY.md` | Задачи недели, уроки, навигация | по бюджету токенов; указатели на существующие файлы не удаляются (issue #1555) | Каждая сессия (авто) |
-| 2 | `CLAUDE.md` | Slim-ядро: блокирующие правила + навигация | ~90 строк | При старте (авто) |
-| 3 | `memory/*.md` | Протоколы, различения, SOTA, роли, чеклисты | по бюджету токенов (HOT/WARM/COLD) | По триггерам из CLAUDE.md |
-| 4 | `.claude/skills/` | Шаблоны, ритуалы (lazy loading) | По вызову | Только по команде `/skill` |
+| 2 | `QWEN.md` | Slim-ядро: блокирующие правила + навигация | ~90 строк | При старте (авто) |
+| 3 | `memory/*.md` | Протоколы, различения, SOTA, роли, чеклисты | по бюджету токенов (HOT/WARM/COLD) | По триггерам из QWEN.md |
+| 4 | `.qwen/skills/` | Шаблоны, ритуалы (lazy loading) | По вызову | Только по команде `/skill` |
 
 **Файлы memory/:**
 
@@ -176,7 +176,7 @@
 
 > **`roles.md` — развиваемый файл.** Шаблон поставляет платформенные роли (R1–R21). Добавляйте свои роли в секцию «Пользовательские роли» (R100+). Это помогает Claude точно выбирать поведение для каждой задачи — не угадывать, а сверяться с таблицей.
 
-**Политика:** Справочники ≤100 строк, протоколы ≤150, реестры ≤200 + чистка на Close; общий бюджет — по токенам (HOT/WARM/COLD, `memory/memory-lifecycle-spec.md`), не по числу файлов. Кросс-системное → memory/. Системное → `<repo>/CLAUDE.md`.
+**Политика:** Справочники ≤100 строк, протоколы ≤150, реестры ≤200 + чистка на Close; общий бюджет — по токенам (HOT/WARM/COLD, `memory/memory-lifecycle-spec.md`), не по числу файлов. Кросс-системное → memory/. Системное → `<repo>/QWEN.md`.
 
 ## 5.3. Capture-to-Pack: фиксация знаний
 
@@ -184,8 +184,8 @@
 
 | Тип знания | Куда | Когда | Кто пишет |
 |------------|------|-------|-----------|
-| Правило для всех репо (1-3 строки) | `~/IWE/CLAUDE.md` | Сразу | Claude |
-| Правило для одного репо | `<repo>/CLAUDE.md` | Сразу | Claude |
+| Правило для всех репо (1-3 строки) | `~/IWE/QWEN.md` | Сразу | Claude |
+| Правило для одного репо | `<repo>/QWEN.md` | Сразу | Claude |
 | Доменное (архитектура, паттерны) | Соответствующий Pack | При Close | R2 Экстрактор → Pack |
 | Различение, метод, FM, WP | Соответствующий Pack | При Close | R2 Экстрактор → Pack |
 | Реализационное (протоколы, процессы, конфиги) | DS docs/, PROCESSES.md, protocol-*.md | Сразу/Close | Claude / R2 |
@@ -196,28 +196,28 @@
 
 **Формат анонса:** *«Capture: [что] → [куда]»*
 
-## 5.4. CLAUDE.md: как устроен и как настраивать
+## 5.4. QWEN.md: как устроен и как настраивать
 
-Система использует два уровня CLAUDE.md:
+Система использует два уровня QWEN.md:
 
 | Уровень | Файл | Область действия | Кто обновляет |
 |---------|------|-----------------|---------------|
-| **Корневой** | `~/IWE/CLAUDE.md` | Все репо в workspace | Platform (update.sh) + ты (уроки) |
-| **Репозиторный** | `<repo>/CLAUDE.md` | Только этот репо | Ты (правила конкретного репо) |
+| **Корневой** | `~/IWE/QWEN.md` | Все репо в workspace | Platform (update.sh) + ты (уроки) |
+| **Репозиторный** | `<repo>/QWEN.md` | Только этот репо | Ты (правила конкретного репо) |
 
 **Когда что использовать:**
-- Правило применимо ко всем проектам → корневой CLAUDE.md
-- Правило специфично для одного репо → `<repo>/CLAUDE.md`
+- Правило применимо ко всем проектам → корневой QWEN.md
+- Правило специфично для одного репо → `<repo>/QWEN.md`
 - Пример: «Всегда pull before commit в DS-strategy» → корневой. «Формат коммитов в DS-aist-bot: feat/fix/chore» → репозиторный.
 
-**Когда ты создаёшь новый DS-* репо**, добавь в него CLAUDE.md с:
+**Когда ты создаёшь новый DS-* репо**, добавь в него QWEN.md с:
 - Тип репо (downstream/instrument)
 - Связанные Pack (откуда знания)
 - Специфичные правила (формат коммитов, тесты, деплой)
 
 ## 5.5. Стратег: автоматическое планирование
 
-Стратег — роль R1, исполняемая Claude Code по расписанию (launchd на macOS, cron на Linux) или по триггеру:
+Стратег — роль R1, исполняемая Qwen Code по расписанию (launchd на macOS, cron на Linux) или по триггеру:
 
 | Сценарий | Когда | Что делает | Продукт |
 |----------|-------|-----------|---------|
@@ -239,7 +239,7 @@
 | `docs/Dissatisfactions.md` | Неудовлетворённости (триггеры изменений) |
 | `drafts/` | Личные черновики + draft-list.md (индекс, ≤7 дней TTL) |
 | `archive/` | Завершённые планы |
-| `exocortex/` | Backup memory/ + CLAUDE.md |
+| `exocortex/` | Backup memory/ + QWEN.md |
 
 **Паттерн single-source:** DS-strategy (хаб) — единственный реестр (`WP-REGISTRY.md` + `inbox/WP-*.md`), агрегация через `scripts/active-wp-sweep.sh`. Hub-and-spoke с WORKPLAN.md отменён WP-283 Ф-H (май 2026).
 

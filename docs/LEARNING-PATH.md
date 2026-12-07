@@ -3,7 +3,7 @@
 > **IWE (Intellectual Work Environment)** — интеллектуальная рабочая среда, аналог IDE для развития мышления. Как IDE даёт программисту редактор, компилятор, линтер и дебаггер — так IWE даёт человеку формализованные знания (Pack), автоматическое извлечение (Экстрактор), проверку корректности (FPF/SPF) и диагностику пробелов (Digital Twin). Человек работает вместе с ИИ-агентами, каждый из которых играет свою роль.
 >
 > Каждая глава: **зачем** → **что изучить** → **где найти**.
-> Не на macOS или не Claude Code? → **[PORTABILITY.md](PORTABILITY.md)**
+> Не на macOS или не Qwen Code? → **[PORTABILITY.md](PORTABILITY.md)**
 
 ## Как пользоваться этим файлом
 
@@ -13,7 +13,7 @@
 4. **Продвинутый:** Главы 9-10 (платформа, рост). Когда захочешь масштабировать.
 5. **Справочник:** Глава 11 — быстрый поиск ответов.
 
-> **Терминология:** IWE = интеллектуальная рабочая среда, описываемая через 5 архитектурных видов: системы, описания, роли, методы, рабочие продукты (§ 1.2). Триада A.7: Роль → Метод → Рабочий продукт. Экзокортекс = система хранения описаний внутри IWE (CLAUDE.md + memory/). Подробнее: [DP.IWE.001](https://github.com/TserenTserenov/PACK-digital-platform/blob/main/pack/digital-platform/02-domain-entities/DP.IWE.001-intelligent-working-environment.md).
+> **Терминология:** IWE = интеллектуальная рабочая среда, описываемая через 5 архитектурных видов: системы, описания, роли, методы, рабочие продукты (§ 1.2). Триада A.7: Роль → Метод → Рабочий продукт. Экзокортекс = система хранения описаний внутри IWE (QWEN.md + memory/). Подробнее: [DP.IWE.001](https://github.com/TserenTserenov/PACK-digital-platform/blob/main/pack/digital-platform/02-domain-entities/DP.IWE.001-intelligent-working-environment.md).
 
 > **Установка:** [SETUP-GUIDE.md](SETUP-GUIDE.md) | **Политика данных:** [DATA-POLICY.md](DATA-POLICY.md) | **Быстрая справка:** [IWE-HELP.md](IWE-HELP.md) | **Принципы vs навыки:** [principles-vs-skills.md](principles-vs-skills.md)
 >

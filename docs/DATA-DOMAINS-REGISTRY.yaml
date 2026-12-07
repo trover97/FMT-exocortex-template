@@ -281,7 +281,7 @@ storage_roles:
     when_missing_notes: "предложить создать одно хранилище «Личное развитие» с папкой умения; отдельный репозиторий под одно умение — только по исключению п.3 поправки"
     secrets: "не хранятся; доступ наставнику — явное решение владельца"
 
-# L1/L2/L3 — секции внутри CLAUDE.md шаблона (платформа/staging/авторское), не отдельные
+# L1/L2/L3 — секции внутри QWEN.md шаблона (платформа/staging/авторское), не отдельные
 # репозитории (другой уровень гранулярности). Sensitivity не применяется — это конфигурационные
 # слои платформы, не данные.
 governance_layers:
@@ -289,7 +289,7 @@ governance_layers:
     type: "layer"
     tempo: cold
     allowed_flows: ["read-any"]
-    homes: ["CLAUDE.md, секции платформы"]
+    homes: ["QWEN.md, секции платформы"]
     enforcement: "update.sh"
     maturity: planned
 
@@ -297,7 +297,7 @@ governance_layers:
     type: "layer"
     tempo: warm
     allowed_flows: ["read-any"]
-    homes: ["CLAUDE.md, секция staging"]
+    homes: ["QWEN.md, секция staging"]
     enforcement: "none"
     maturity: planned
 
@@ -305,6 +305,6 @@ governance_layers:
     type: "layer"
     tempo: hot
     allowed_flows: ["read-any"]
-    homes: ["CLAUDE.md, авторская секция"]
+    homes: ["QWEN.md, авторская секция"]
     enforcement: "none"
     maturity: planned

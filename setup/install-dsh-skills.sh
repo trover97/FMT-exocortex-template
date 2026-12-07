@@ -1,7 +1,7 @@
 #!/bin/bash
 # install-dsh-skills.sh — connect the template's skills to DeepSeek Harness (DSH).
 #
-# Why: IWE skills live in <workspace>/.claude/skills. Claude Code reads that
+# Why: IWE skills live in <workspace>/.qwen/skills. Qwen Code reads that
 # directory by itself; DSH discovers skills only in <project>/.dsh/skills,
 # <project>/.agents/skills and in the customSkillDirs of its profile layers.
 # Without this step a DSH agent sees none of the template's skills, and every
@@ -10,7 +10,7 @@
 #
 # What: appends one patch entry to $DSH_HOME/cordis.patch.yml — the layer DSH
 # applies over EVERY profile (web, headless, tui, and profiles created later) —
-# so that skill-filesystem also scans <workspace>/.claude/skills. Skills stay in
+# so that skill-filesystem also scans <workspace>/.qwen/skills. Skills stay in
 # place: no copies, no symlink farm, template updates are picked up as they land.
 #
 # Idempotent: "connected" means the whole managed block (marker, customSkillDirs and
@@ -74,7 +74,7 @@ done
 DSH_HOME_DIR="${DSH_HOME_ARG:-${DSH_HOME:-$HOME/.dsh}}"
 DSH_HOME_DIR="${DSH_HOME_DIR/#\~/$HOME}"
 
-SKILLS_DIR="$WORKSPACE_DIR/.claude/skills"
+SKILLS_DIR="$WORKSPACE_DIR/.qwen/skills"
 PATCH_FILE="$DSH_HOME_DIR/cordis.patch.yml"
 # A patch layer kept as a symlink (dotfiles repository) must stay one: work on
 # the real file, the temporary file and the final move then land beside it.
@@ -119,7 +119,7 @@ skills_dir_yaml() {
 # A trailing CR is ignored, so a file converted to CRLF is still recognised.
 managed_block_installed() {
     DSH_MARKER="$MARKER" DSH_WANT="      - $1" awk '
-        # 0.42.1 stored "--workspace /x/ws/" as "/x/ws//.claude/skills".
+        # 0.42.1 stored "--workspace /x/ws/" as "/x/ws//.qwen/skills".
         function squash(s) { gsub(/\/\/+/, "/", s); return s }
         BEGIN { marker = ENVIRON["DSH_MARKER"]; want = squash(ENVIRON["DSH_WANT"]) }
         function close_block() {
@@ -269,7 +269,7 @@ fi
 
 SKILLS_DIR_YAML=$(skills_dir_yaml)
 {
-    printf '\n# %s: template skills live in .claude/skills, DSH does not look there.\n' "$MARKER"
+    printf '\n# %s: template skills live in .qwen/skills, DSH does not look there.\n' "$MARKER"
     printf '# Entry appended by setup/install-dsh-skills.sh; keep it as the only\n'
     printf '# customSkillDirs source for skill-filesystem in this installation.\n'
     printf -- '- id: skill-filesystem\n'

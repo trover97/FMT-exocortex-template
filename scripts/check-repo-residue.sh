@@ -52,7 +52,7 @@ export PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PA
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
-source "$SCRIPT_DIR/../.claude/lib/iwe-env-bootstrap.sh" || exit 1
+source "$SCRIPT_DIR/../.qwen/lib/iwe-env-bootstrap.sh" || exit 1
 IWE_ROOT="${IWE_ROOT:-$WORKSPACE_DIR}"
 # shellcheck source=lib/governance-repo-path.sh
 . "$SCRIPT_DIR/lib/governance-repo-path.sh"

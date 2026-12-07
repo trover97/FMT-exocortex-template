@@ -73,25 +73,38 @@ _owner_pid_start_id() {  # <pid>
 # Defined before _gb_main, which calls it.
 # resolution: ambiguous (both ids) | explicit (IWE_AGENT, at most one id) |
 # inferred (no IWE_AGENT, one id) | none (no IWE_AGENT, no id).
+# QWEN-OFFLINE:A19 — семейство qwen (QWEN_CODE_SESSION_ID) наравне с claude и codex.
+_caller_id_count() {
+  local n=0
+  [ -n "${CLAUDE_CODE_SESSION_ID:-}" ] && n=$((n + 1))
+  [ -n "${CODEX_THREAD_ID:-}" ] && n=$((n + 1))
+  [ -n "${QWEN_CODE_SESSION_ID:-}" ] && n=$((n + 1))
+  echo "$n"
+}
+
 _caller_resolution() {
-  if [ -n "${CLAUDE_CODE_SESSION_ID:-}" ] && [ -n "${CODEX_THREAD_ID:-}" ]; then echo ambiguous
+  local id_count
+  id_count=$(_caller_id_count)
+  if [ "$id_count" -ge 2 ]; then echo ambiguous
   elif [ -n "${IWE_AGENT:-}" ]; then echo explicit
-  elif [ -n "${CLAUDE_CODE_SESSION_ID:-}" ] || [ -n "${CODEX_THREAD_ID:-}" ]; then echo inferred
+  elif [ "$id_count" -eq 1 ]; then echo inferred
   else echo none
   fi
 }
 
 _caller_agent() {  # default agent name for this caller
   if [ -n "${IWE_AGENT:-}" ]; then echo "$IWE_AGENT"
-  elif [ -n "${CODEX_THREAD_ID:-}" ] && [ -z "${CLAUDE_CODE_SESSION_ID:-}" ]; then echo codex
+  elif [ -n "${QWEN_CODE_SESSION_ID:-}" ] && [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] && [ -z "${CODEX_THREAD_ID:-}" ]; then echo qwen-code
+  elif [ -n "${CODEX_THREAD_ID:-}" ] && [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] && [ -z "${QWEN_CODE_SESSION_ID:-}" ]; then echo codex
   else echo claude-code
   fi
 }
 
-_agent_family_of() {  # <agent> -> claude | codex | other
+_agent_family_of() {  # <agent> -> claude | codex | qwen | other
   case "$1" in
     claude*) echo claude ;;
     codex*) echo codex ;;
+    qwen*) echo qwen ;;
     *) echo other ;;
   esac
 }
@@ -109,6 +122,7 @@ _caller_harness_id() {  # <agent>
   case "$family" in
     claude) native="${CLAUDE_CODE_SESSION_ID:-}" ;;
     codex) native="${CODEX_THREAD_ID:-}" ;;
+    qwen) native="${QWEN_CODE_SESSION_ID:-}" ;;
   esac
   [[ "$native" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,255}$ ]] || return 0
   printf '%s\n' "$native"
@@ -2403,7 +2417,7 @@ if [ "$CMD" = "open" ]; then
     # recorded a pid at all, so sweep_orphaned_semaphores()'s dead-pid check —
     # the only auto-detection left since age-based quarantine was retired
     # 04.08 — had nothing to grab onto; abandoned semaphores just hung open
-    # forever (48 found live 08.08). $CLAUDE_PID is the long-lived Claude Code
+    # forever (48 found live 08.08). $CLAUDE_PID is the long-lived Qwen Code
     # process (stable for the whole session, verified live) — NOT $$, which
     # is session-guard.sh's own transient subprocess, already dead the moment
     # this script returns (verified live: recorded pid was dead within the
@@ -3110,7 +3124,7 @@ fi
 # Codex peer sessions call this same script for open/close/note-file already
 # (its own header: "unified gate ... for all agents"), so a lock here is the
 # one place that can actually be cross-agent. A PreToolUse:Edit hook would only
-# ever see Claude Code's own edits -- today's collisions came from a mix of
+# ever see Qwen Code's own edits -- today's collisions came from a mix of
 # agent types, so a Claude-only mechanism would have caught a fraction of them.
 # Enforcement is cognitive for Kimi/Codex until their own instructions call it
 # (same class as several findings in GateEnforcement-Audit) -- the FMT hook
@@ -3542,7 +3556,7 @@ EOF
     echo "  git restore --staged <file>" >&2
     # Emit AR.216 warn to rule-engine session warn log
     _SESSION_ID="${CLAUDE_SESSION_ID:-default}"
-    _WARN_LOG="$HOME/.claude/state/session-${_SESSION_ID}-warns.jsonl"
+    _WARN_LOG="$HOME/.qwen/state/session-${_SESSION_ID}-warns.jsonl"
     mkdir -p "$(dirname "$_WARN_LOG")" 2>/dev/null || true
     printf '{"ts":"%s","event":"pre-commit","rule":"AR.216","verdict":"warn","reason":"Scope gate: staged files outside active session — use git add <specific-path>"}\n' \
       "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$_WARN_LOG" 2>/dev/null || true

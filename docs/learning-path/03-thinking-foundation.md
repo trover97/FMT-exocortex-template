@@ -32,7 +32,7 @@
 **Где изучить:**
 - [ZP/hierarchy.md](https://github.com/TserenTserenov/ZP/blob/main/hierarchy.md) — карта всех 4 уровней
 - [ZP/principles/](https://github.com/TserenTserenov/ZP/tree/main/principles) — каждый принцип подробно
-- [CLAUDE.md](../../CLAUDE.md) § 1 — таблица типов и fallback chain
+- [QWEN.md](../../QWEN.md) § 1 — таблица типов и fallback chain
 
 ## 3.2. Жёсткие различения
 

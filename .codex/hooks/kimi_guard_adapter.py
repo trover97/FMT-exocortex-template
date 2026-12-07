@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kimi adapter for the template's Claude Code guards (WP-592 F6).
+"""Kimi adapter for the template's Qwen Code guards (WP-592 F6).
 
 One file for both Kimi programs: the terminal Kimi CLI (tools Shell, ReadFile, WriteFile,
 StrReplaceFile, Grep) and the Kimi Code extension (Bash, Read, Write, Edit, Grep). Both send
@@ -53,7 +53,7 @@ TOOLS = {
     "WriteFile": "Write", "Write": "Write",
     "StrReplaceFile": "Edit", "Edit": "Edit",
 }
-# As in .claude/settings.json: each guard sees exactly the Claude tools it sees under Claude Code.
+# As in .qwen/settings.json: each guard sees exactly the Claude tools it sees under Qwen Code.
 GUARDS = {
     "Bash": ("destructive-guard.sh", "secret-leak-block.sh", "session-open-gate.sh", "dry-run-gate.sh"),
     "Write": ("extensions-gate.sh", "pack-creator-spf-guard.sh", "dry-run-gate.sh"),
@@ -241,9 +241,9 @@ def evaluate(raw, root):
         return
     if claude_tool == "Bash" and inside(run_in, root):
         # The guards judge paths as written: from these folders a bare file name reaches a guard file.
-        held = any(inside(run_in, root / folder) for folder in (".claude/hooks", ".claude/bin", ".codex/hooks"))
-        if held or any(os.path.realpath(run_in) == os.path.realpath(root / folder) for folder in (".claude", ".codex")):
-            raise Deny("команды из папок защитных проверок (.claude, .codex и их hooks, bin) не выполняются")
+        held = any(inside(run_in, root / folder) for folder in (".qwen/hooks", ".qwen/bin", ".codex/hooks"))
+        if held or any(os.path.realpath(run_in) == os.path.realpath(root / folder) for folder in (".qwen", ".codex")):
+            raise Deny("команды из папок защитных проверок (.qwen, .codex и их hooks, bin) не выполняются")
 
     claude_tool, fields = claude_input(codex, claude_tool, tool, tool_input, cwd)
     if claude_tool in ("Write", "Edit"):
@@ -252,7 +252,7 @@ def evaluate(raw, root):
             "cwd": run_in, "tool_name": claude_tool, "tool_input": fields}
     deadline = time.monotonic() + DEADLINE
     for guard in GUARDS[claude_tool]:
-        script = root / ".claude" / "hooks" / guard
+        script = root / ".qwen" / "hooks" / guard
         if not script.is_file():
             raise Deny(f"нет защитной проверки {script}; обновите установку")
         reason = codex.guard_verdict(script, call, "kimi", deadline)

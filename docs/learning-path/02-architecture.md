@@ -9,7 +9,7 @@ IWE существует не изолированно — она часть 4-�
 ```
 L1: Ecosystem    — вся система: платформа + сообщество + все IWE пользователей
   L2: Platform   — инфраструктура и сервисы (бот, MCP, Knowledge Index)
-    L3: Template — этот шаблон (CLAUDE.md + memory/ + Стратег + seed/)
+    L3: Template — этот шаблон (QWEN.md + memory/ + Стратег + seed/)
       L4: Personal IWE — твой экземпляр (настроенный, с личными Pack и данными)
 ```
 
@@ -18,7 +18,7 @@ L1: Ecosystem    — вся система: платформа + сообщес�
 | **L1: Ecosystem** | Сообщество, семинары, контент | systemsworld.club, Telegram-каналы | Ты участвуешь |
 | **L2: Platform** | Сервисы, к которым подключаешься | Бот @aist_me_bot, Knowledge Index | Обновляется разработчиком |
 | **L3: Template** | Шаблон, из которого создан твой IWE | Этот репо (FMT-exocortex-template) | `update.sh` — Platform-space |
-| **L4: Personal IWE** | Твоя работа, планы, знания | ~/IWE/CLAUDE.md, DS-strategy/ | Только ты (User-space) |
+| **L4: Personal IWE** | Твоя работа, планы, знания | ~/IWE/QWEN.md, DS-strategy/ | Только ты (User-space) |
 
 **Где изучить:**
 - [ONTOLOGY.md](../../ONTOLOGY.md) § «Контуры системы»
@@ -31,7 +31,7 @@ L1: Ecosystem    — вся система: платформа + сообщес�
 ```
 FMT-exocortex-template/
 │
-├── CLAUDE.md                        # Правила для Claude Code
+├── QWEN.md                        # Правила для Qwen Code
 ├── README.md                        # Быстрый старт
 ├── REPO-TYPE.md                     # Тип репозитория (Format)
 ├── ONTOLOGY.md                      # Онтология экзокортекса
@@ -50,7 +50,7 @@ FMT-exocortex-template/
 ├── seed/                            # Заготовки → отдельные репо после setup
 │   └── strategy/                    # → DS-strategy/
 │
-└── .claude/                         # Конфигурация Claude Code
+└── .qwen/                         # Конфигурация Qwen Code
     ├── hooks/                       # WakaTime heartbeat
     └── skills/                      # /setup-wakatime
 ```
@@ -59,21 +59,21 @@ FMT-exocortex-template/
 
 | Зона | Что | update.sh | Пользователь |
 |------|-----|-----------|-------------|
-| **PLATFORM** | `CLAUDE.md` (§1-7), `memory/protocol-*.md`, `roles/`, `docs/`, `.claude/` | Обновляет | Не трогает |
-| **USER-SPACE** | `CLAUDE.md` § «Мои правила» (секция `<!-- USER-SPACE -->`) | **Не трогает** | Свои правила, различения |
+| **PLATFORM** | `QWEN.md` (§1-7), `memory/protocol-*.md`, `roles/`, `docs/`, `.qwen/` | Обновляет | Не трогает |
+| **USER-SPACE** | `QWEN.md` § «Мои правила» (секция `<!-- USER-SPACE -->`) | **Не трогает** | Свои правила, различения |
 | **CONFIG** | `memory/day-rhythm-config.yaml` | Не трогает | Настраивает параметры |
 | **PERSONAL** | `memory/MEMORY.md`, AUTHOR-ONLY зоны в протоколах | Не трогает | Редактирует |
 | **SEED** | `seed/strategy/` | N/A | После setup → отдельный репо DS-strategy/ |
 
-> **USER-SPACE** — секция «8. Мои правила» в конце CLAUDE.md. Добавляйте свои правила, различения и уроки только сюда — они сохраняются при обновлении. Всё что выше (§1-7) — платформенное и обновляется через `update.sh`.
-> **AUTHOR-ONLY зоны** — блоки внутри PLATFORM-файлов, помеченные `<!-- AUTHOR-ONLY -->` маркерами. При update.sh они сохраняются. Подробности: [CLAUDE.md §7](../../CLAUDE.md).
+> **USER-SPACE** — секция «8. Мои правила» в конце QWEN.md. Добавляйте свои правила, различения и уроки только сюда — они сохраняются при обновлении. Всё что выше (§1-7) — платформенное и обновляется через `update.sh`.
+> **AUTHOR-ONLY зоны** — блоки внутри PLATFORM-файлов, помеченные `<!-- AUTHOR-ONLY -->` маркерами. При update.sh они сохраняются. Подробности: [QWEN.md §7](../../QWEN.md).
 
 ### Что делает setup.sh
 
 1. Форкает шаблон → твой GitHub аккаунт
 2. Подставляет 7 плейсхолдеров (`{{GITHUB_USER}}`, `{{WORKSPACE_DIR}}` и др.)
-3. Копирует `CLAUDE.md` → корень рабочей директории
-4. Копирует `memory/*.md` → `~/.claude/projects/.../memory/`
+3. Копирует `QWEN.md` → корень рабочей директории
+4. Копирует `memory/*.md` → `~/.qwen/projects/.../memory/`
 5. Создаёт `DS-strategy/` из `seed/strategy/` (отдельный приватный репо)
 6. Устанавливает launchd-агентов для Стратега
 
@@ -81,7 +81,7 @@ FMT-exocortex-template/
 
 ```
 ~/IWE/
-├── CLAUDE.md                          # читается каждую сессию (авто)
+├── QWEN.md                          # читается каждую сессию (авто)
 ├── DS-strategy/                       # ★ ежедневно: планы, inbox, стратегия
 │   ├── current/DayPlan, WeekPlan      # Стратег пишет, ты читаешь
 │   ├── inbox/WP-*.md                  # контексты задач
@@ -100,8 +100,8 @@ FMT-exocortex-template/
 | **Протоколы** | Open → Work → Close: как вести сессию | `memory/protocol-*.md` |
 | **Память** | Различения, SOTA, роли, чеклисты, навигация | `memory/*.md` |
 | **Стратег** | 7 сценариев автоматического планирования | `roles/strategist/prompts/` |
-| **Инструменты** | WakaTime hook, Claude Code skills | `.claude/hooks/`, `.claude/skills/` |
-| **Правила** | Архитектура репо, процессы, gates | `CLAUDE.md` |
+| **Инструменты** | WakaTime hook, Qwen Code skills | `.qwen/hooks/`, `.qwen/skills/` |
+| **Правила** | Архитектура репо, процессы, gates | `QWEN.md` |
 
 Всё это обновляется через `update.sh` — ты получаешь улучшения без потери личного.
 
@@ -127,7 +127,7 @@ FMT-exocortex-template/
 | **AUTHOR-ONLY зоны** | HTML-маркеры в протоколах | Проверки специфичных систем | Расширение протоколов без конфликтов с update.sh |
 | **Плейсхолдеры** | `{{WORKSPACE_DIR}}` и др. | Пути, имя пользователя GitHub | Автоподстановка при setup |
 
-Подробнее о AUTHOR-ONLY зонах: [CLAUDE.md §7](../../CLAUDE.md).
+Подробнее о AUTHOR-ONLY зонах: [QWEN.md §7](../../QWEN.md).
 
 ## 2.5. Обновления: update.sh
 
@@ -142,21 +142,21 @@ FMT-exocortex-template/
 | 2. Сравнение | sha256 локальных файлов vs remote | Список нового и изменённого |
 | 3. Превью | Показывает: новые файлы, обновлённые, не затрагиваемые | Ты решаешь: применить или нет |
 | 4. Применение | Скачивает и заменяет файлы, подставляет переменные | Платформенные файлы обновлены |
-| 5. Platform-space | Копирует CLAUDE.md → workspace, memory/ → ~/.claude/ | Живые файлы обновлены |
+| 5. Platform-space | Копирует QWEN.md → workspace, memory/ → ~/.qwen/ | Живые файлы обновлены |
 | 6. Роли | Переустанавливает роли, если их файлы изменились | Агенты обновлены |
 
 **Что НЕ затрагивается:**
 
 ```
-CLAUDE.md § «Мои правила»  ← Секция USER-SPACE (твои правила и различения)
+QWEN.md § «Мои правила»  ← Секция USER-SPACE (твои правила и различения)
 MEMORY.md                   ← Твоя таблица РП
 DS-strategy/                ← Твои планы, inbox/, docs/
 PACK-{область}/             ← Твои доменные знания
 .secrets/, .mcp.json        ← Ключи и конфигурация
-.claude/settings.local.json ← Твои permissions
+.qwen/settings.local.json ← Твои permissions
 ```
 
-**Свои правила:** добавляй в секцию «8. Мои правила» в конце CLAUDE.md (после маркера `<!-- USER-SPACE -->`). Эта секция сохраняется при обновлении. Правила в `<repo>/CLAUDE.md` конкретных репо не затрагиваются вообще.
+**Свои правила:** добавляй в секцию «8. Мои правила» в конце QWEN.md (после маркера `<!-- USER-SPACE -->`). Эта секция сохраняется при обновлении. Правила в `<repo>/QWEN.md` конкретных репо не затрагиваются вообще.
 
 **Дополнительные режимы:**
 - `bash update.sh --check` — только показать, есть ли обновления (без применения)
@@ -198,7 +198,7 @@ PACK-{область}/             ← Твои доменные знания
 
 Ручной запуск: `gh workflow run cloud-scheduler.yml --field task=health-check`. Отчёт: коммиты (24ч + 7д по репо), DayPlan, WeekPlan, backup (<48ч), сессии, статус бота, WP-статистика, светофор.
 
-**Marp — подготовка презентаций:** Marp превращает Markdown-файлы в слайды (PDF, HTML, PPTX). Workflow: пишешь `.md` с разделителем `---` → предпросмотр в VS Code (Marp extension) → экспорт `marp --pdf slides.md`. Слайдоменты (MIM.WP.001) — текстовые, поэтому Markdown + Git = версии, диффы, правки через Claude Code. Установка: `npm install -g @marp-team/marp-cli` + VS Code → Extensions → «Marp for VS Code».
+**Marp — подготовка презентаций:** Marp превращает Markdown-файлы в слайды (PDF, HTML, PPTX). Workflow: пишешь `.md` с разделителем `---` → предпросмотр в VS Code (Marp extension) → экспорт `marp --pdf slides.md`. Слайдоменты (MIM.WP.001) — текстовые, поэтому Markdown + Git = версии, диффы, правки через Qwen Code. Установка: `npm install -g @marp-team/marp-cli` + VS Code → Extensions → «Marp for VS Code».
 
 **Правило IntegrationGate:** Перед добавлением нового инструмента в свой IWE: (1) тип, (2) контур (L2/L3/L4), (3) роли, (4) продукты, (5) процессы.
 

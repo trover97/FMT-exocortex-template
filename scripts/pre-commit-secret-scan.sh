@@ -33,10 +33,10 @@ fi
 # $HOME/IWE and where IWE_ROOT is not exported into the hook), then $HOME/IWE.
 SECRET_LIB=""
 for candidate in \
-    "$repo_root/.claude/hooks/secret-bypass-lib.sh" \
-    "${IWE_ROOT:+$IWE_ROOT/.claude/hooks/secret-bypass-lib.sh}" \
-    "$(dirname "$repo_root")/.claude/hooks/secret-bypass-lib.sh" \
-    "$HOME/IWE/.claude/hooks/secret-bypass-lib.sh"; do
+    "$repo_root/.qwen/hooks/secret-bypass-lib.sh" \
+    "${IWE_ROOT:+$IWE_ROOT/.qwen/hooks/secret-bypass-lib.sh}" \
+    "$(dirname "$repo_root")/.qwen/hooks/secret-bypass-lib.sh" \
+    "$HOME/IWE/.qwen/hooks/secret-bypass-lib.sh"; do
   if [ -n "$candidate" ] && [ -r "$candidate" ]; then
     SECRET_LIB="$candidate"
     break
@@ -46,7 +46,7 @@ if [ -z "$SECRET_LIB" ]; then
   printf 'Pre-commit secret scan unavailable: canonical pattern library is missing.\n' >&2
   exit 2
 fi
-# shellcheck source=../.claude/hooks/secret-bypass-lib.sh
+# shellcheck source=../.qwen/hooks/secret-bypass-lib.sh
 # shellcheck disable=SC1090,SC1091
 if ! . "$SECRET_LIB"; then
   printf 'Pre-commit secret scan unavailable: canonical pattern library failed to load.\n' >&2
@@ -72,8 +72,8 @@ fi
 # treats as binary (a NUL byte, or "-diff" in .gitattributes) instead of the single
 # line "Binary files differ", so a key inside such a file is scanned too.
 if ! staged_diff=$(git diff --cached --diff-filter=ACMR --no-ext-diff --no-textconv --text --unified=0 -- . \
-    ':(exclude).claude/hooks/secret-bypass-lib.sh' \
-    ':(exclude).claude/hooks/secret-bypass-analyzer.py'); then
+    ':(exclude).qwen/hooks/secret-bypass-lib.sh' \
+    ':(exclude).qwen/hooks/secret-bypass-analyzer.py'); then
   printf 'Pre-commit secret scan unavailable: staged diff could not be read.\n' >&2
   exit 2
 fi

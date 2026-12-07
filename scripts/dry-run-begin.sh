@@ -45,30 +45,30 @@ fail() { echo "dry-run-begin: $*" >&2; exit 1; }
 # criterion is the NTFS ACL of %LOCALAPPDATA%\iwe-dry-run, elsewhere 0700.
 # State and the token are written only after the check has passed.
 # The copy is the one the installed gate loads: in a workspace
-# (<ws>/FMT-exocortex-template/scripts/ next to <ws>/.claude/hooks/) that is
-# <ws>/.claude/lib, never the template's own copy, so a partial update cannot
+# (<ws>/FMT-exocortex-template/scripts/ next to <ws>/.qwen/hooks/) that is
+# <ws>/.qwen/lib, never the template's own copy, so a partial update cannot
 # make begin and the gate apply different criteria. A workspace gate without
 # its library is refused: a rehearsal the gate cannot read would lock it.
 # Outside a workspace (the template checkout itself) the template copy is used.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ -f "$SCRIPT_DIR/../../.claude/hooks/dry-run-gate.sh" ]; then
-    DRY_RUN_LIB="$SCRIPT_DIR/../../.claude/lib/dry-run-dir.sh"
+if [ -f "$SCRIPT_DIR/../../.qwen/hooks/dry-run-gate.sh" ]; then
+    DRY_RUN_LIB="$SCRIPT_DIR/../../.qwen/lib/dry-run-dir.sh"
 else
-    DRY_RUN_LIB="$SCRIPT_DIR/../.claude/lib/dry-run-dir.sh"
+    DRY_RUN_LIB="$SCRIPT_DIR/../.qwen/lib/dry-run-dir.sh"
 fi
-# shellcheck source=../.claude/lib/dry-run-dir.sh
+# shellcheck source=../.qwen/lib/dry-run-dir.sh
 { [ -r "$DRY_RUN_LIB" ] && . "$DRY_RUN_LIB"; } || fail "$DRY_RUN_LIB missing — cannot locate dry-run state (run update.sh)"
 dry_run_resolve_paths || fail "$DRY_RUN_ERR"
 # issue #1124: only the PreToolUse hook dry-run-gate.sh blocks writes during a
-# rehearsal. Claude Code runs it from .claude/settings.json; Codex runs it from
+# rehearsal. Qwen Code runs it from .qwen/settings.json; Codex runs it from
 # .codex/hooks.json only after the user's two trusts, which this script cannot
 # see; Kimi Code CLI and other runtimes do not run it. A rehearsal outside
-# Claude Code could write for real while looking protected. Refuse instead of
+# Qwen Code could write for real while looking protected. Refuse instead of
 # failing open. A runtime that does run the hook says so with
 # IWE_DRY_RUN_HOOKED_RUNTIME=1; the test-mode
 # override (private dir + marker) is not a rehearsal of the real host.
 if [ "$DRY_RUN_TEST_MODE" != 1 ] && [ "${CLAUDECODE:-}" != 1 ] && [ "${IWE_DRY_RUN_HOOKED_RUNTIME:-}" != 1 ]; then
-    fail "репетиция подтверждённо защищена только в Claude Code: запись блокирует хук dry-run-gate.sh, Codex вызывает его только после двух ваших разрешений (доверие проекту и /hooks), которых этот скрипт не видит, а Kimi Code CLI и другие агенты не вызывают совсем — репетиция у них могла бы писать по-настоящему (issue #1124). Запустите /audit-installation из Claude Code. Если ваша среда сама вызывает .claude/hooks/dry-run-gate.sh перед каждым инструментом, подтвердите это: IWE_DRY_RUN_HOOKED_RUNTIME=1"
+    fail "репетиция подтверждённо защищена только в Qwen Code: запись блокирует хук dry-run-gate.sh, Codex вызывает его только после двух ваших разрешений (доверие проекту и /hooks), которых этот скрипт не видит, а Kimi Code CLI и другие агенты не вызывают совсем — репетиция у них могла бы писать по-настоящему (issue #1124). Запустите /audit-installation из Qwen Code. Если ваша среда сама вызывает .qwen/hooks/dry-run-gate.sh перед каждым инструментом, подтвердите это: IWE_DRY_RUN_HOOKED_RUNTIME=1"
 fi
 DRY_DIR="$DRY_RUN_DIR"
 SENTINEL="$DRY_RUN_SENTINEL"

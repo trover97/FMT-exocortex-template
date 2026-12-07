@@ -42,16 +42,32 @@ python_meets_version() {
     "$py" -c "import sys; v=sys.version_info; sys.exit(0 if (v.major, v.minor) >= (3, 10) else 1)" >/dev/null 2>&1
 }
 
+python_is_usable() {  # <interpreter>
+    python_meets_version "$1" || return 1
+    $stdlib_only || "$1" -c "import yaml" >/dev/null 2>&1
+}
+
 for cand in "${candidates[@]}"; do
     resolved=$(command -v "$cand" 2>/dev/null) || continue
-    if ! python_meets_version "$resolved"; then
-        continue
-    fi
-    if $stdlib_only || "$resolved" -c "import yaml" >/dev/null 2>&1; then
+    if python_is_usable "$resolved"; then
         printf '%s\n' "$resolved"
         exit 0
     fi
 done
+
+# QWEN-OFFLINE:A20 — a hooks shim prepends system paths, so PATH's first
+# python3 can be 3.9 while a suitable interpreter lives later (~/.local/bin).
+# Walk every PATH entry after the fixed candidates, keeping both gates. The
+# loop reads through process substitution, so `exit` leaves this script, not a
+# subshell; directories with spaces stay intact because the split is on ':'.
+while IFS= read -r _py_dir; do
+    [ -n "$_py_dir" ] || _py_dir="."
+    resolved=$(command -v "$_py_dir/python3" 2>/dev/null) || continue
+    if python_is_usable "$resolved"; then
+        printf '%s\n' "$resolved"
+        exit 0
+    fi
+done < <(printf '%s\n' "$PATH" | tr ':' '\n')
 
 # Nix: no hardcoded /nix/store hash (they rot on every nixos-rebuild), scan is
 # the last resort. NOTE: no `find | while` pipeline here — the loop would run
